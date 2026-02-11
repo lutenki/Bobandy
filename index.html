@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>don’t click it’s a BIG spam</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; font-family: 'Arial', sans-serif;
+            transition: background 1.5s ease;
+        }
+        .tropical-bg {
+            background: linear-gradient(to bottom, #4facfe 0%, #00f2fe 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            height: 100vh; position: relative;
+        }
+        .space-bg { background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%); }
+        .decoration { position: absolute; pointer-events: none; z-index: 1; }
+        .crab { font-size: 35px; position: absolute; transition: all 0.4s ease-out; bottom: 15px; cursor: pointer; z-index: 5; }
+        
+        /* Hearts */
+        .heart { font-size: 25px; color: #ff4d4d; animation: float 4s infinite ease-in-out; }
+        .pulsating-heart { font-size: 50px; animation: pulse 1.5s infinite; opacity: 0.6; }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.3); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 0.6; }
+        }
+
+        .container {
+            text-align: center; z-index: 10; background: rgba(255, 255, 255, 0.2);
+            padding: 40px; border-radius: 20px; backdrop-filter: blur(8px); border: 2px solid white;
+        }
+        .btn-group { position: relative; height: 120px; width: 320px; margin: 0 auto; }
+        button {
+            padding: 15px 35px; font-size: 1.2rem; border: none; border-radius: 50px;
+            cursor: pointer; position: absolute; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #yesBtn { background-color: #ff4d6d; color: white; left: 20px; top: 30px;}
+        #noBtn { background-color: #6c757d; color: white; right: 20px; top: 30px;}
+        
+        #warning {
+            position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
+            background: white; color: red; padding: 15px 30px; border-radius: 10px;
+            font-weight: bold; font-size: 1.5rem; display: none; z-index: 100;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        #congratsMessage, #riddlePage, #finalPage { display: none; color: #fff; text-align: center; padding: 20px; z-index: 20; position: relative; }
+        
+        .photo-container {
+            display: flex; justify-content: center; gap: 20px; margin-top: 30px;
+            opacity: 0; transition: opacity 2s ease; perspective: 1000px;
+        }
+        .card {
+            width: 220px; height: 320px;
+            position: relative; transition: transform 0.8s;
+            transform-style: preserve-3d; cursor: pointer;
+        }
+        .card.flipped { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; border-radius: 15px;
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; padding: 15px; box-sizing: border-box;
+            border: 2px solid white;
+        }
+        .card-front { background: rgba(255,255,255,0.15); }
+        .card-back { background: #ff4d6d; color: white; transform: rotateY(180deg); text-align: center; }
+        .card img { width: 100%; height: 85%; object-fit: cover; border-radius: 10px; }
+
+        .alien { font-size: 40px; position: absolute; animation: drift 12s infinite linear; }
+        @keyframes drift { from { transform: translateX(-100px); } to { transform: translateX(110vw); } }
+
+        #moreBtn {
+            display: none; margin: 30px auto; padding: 12px 25px; 
+            background: #4facfe; color: white; border: none; border-radius: 50px;
+            cursor: pointer; font-size: 1.1rem; opacity: 0; transition: opacity 1s ease;
+        }
+
+        /* Input & Shake */
+        input {
+            padding: 10px 20px; border-radius: 20px; border: 2px solid #fff;
+            background: rgba(255,255,255,0.2); color: white; font-size: 1.1rem;
+            outline: none; text-align: center; margin-top: 10px;
+        }
+        .input-error { animation: shake 0.3s; border-color: #ff4d6d; }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-8px); }
+            100% { transform: translateX(0); }
+        }
+
+        .dancing-crab { font-size: 60px; position: absolute; bottom: 20px; animation: dance 0.6s infinite alternate; }
+        @keyframes dance {
+            from { transform: translateY(0) rotate(10deg); }
+            to { transform: translateY(-20px) rotate(-10deg); }
+        }
+
+        .confetti { position: absolute; width: 10px; height: 10px; z-index: 100; animation: fall 3s linear forwards; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+
+        .video-wrapper {
+            margin: 20px auto; max-width: 560px; border-radius: 15px; 
+            overflow: hidden; border: 3px solid white; box-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body class="tropical-bg" id="body">
+
+<audio id="boingSound" src="https://assets.mixkit.co/active_storage/sfx/2190/2190-preview.mp3"></audio>
+
+<div id="warning">Wait!!! What are you doing???</div>
+
+<div id="decorations">
+    <div class="decoration" style="font-size: 80px; bottom: 10px; left: 2%;">🌴</div>
+    <div class="decoration" style="font-size: 80px; bottom: 10px; right: 2%;">🌴</div>
+</div>
+
+<div class="container" id="mainContainer">
+    <h1 style="color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">Arman, do you want to be my Valentine?</h1>
+    <div class="btn-group">
+        <button id="yesBtn" onclick="celebrate()">Yes</button>
+        <button id="noBtn" onmouseover="moveNo()">No</button>
+    </div>
+</div>
+
+<div id="congratsMessage">
+    <h1>Congratulations!</h1>
+    <p>You won being the happiest man on Cape Verde (and the universe).</p>
+    <div class="photo-container" id="photoSection">
+        <div class="card" onclick="this.classList.toggle('flipped')">
+            <div class="card-front">
+                <img src="https://i.ibb.co/x8gJt8hs/IMG-2346.jpg">
+                <p style="font-size: 0.8rem;">How it started</p>
+            </div>
+            <div class="card-back">
+                <p>When you like them tell them immediately or you might never see them again</p>
+            </div>
+        </div>
+        <div class="card" onclick="this.classList.toggle('flipped')">
+            <div class="card-front">
+                <img src="https://i.ibb.co/zW0sHh6H/IMG-2350.jpg">
+                <p style="font-size: 0.8rem;">How it's going</p>
+            </div>
+            <div class="card-back">
+                <p style="font-size: 1.1rem;">You can request ONE favour. Choose wisely :)</p>
+                <p class="favour-subtext">one favour daily 😉</p>
+            </div>
+        </div>
+    </div>
+    <button id="moreBtn" onclick="showRiddle()">Ready to see more?</button>
+    <p style="font-size: 0.8rem; margin-top: 40px; opacity: 0.7;">Being broke makes you creative :)</p>
+</div>
+
+<div id="riddlePage">
+   <h1 style="font-size: 2rem; line-height: 1.5;">
+       "Where you put your head to sleep,<br>
+       there might be waiting a small treat.<br>
+       Love is greater than all the golds,<br>
+       answer right and see how it unfolds"
+   </h1>
+   <div style="margin-top: 20px;">
+       <p>enter the password to proceed</p>
+       <input type="text" id="passInput" placeholder="..." oninput="checkPass()">
+   </div>
+   <p style="font-size: 0.9rem; margin-top: 40px; opacity: 0.8;">AI was not used to write this riddle (and it shows 😆)</p>
+</div>
+
+<div id="finalPage">
+   <h1 style="font-size: 3.5rem; text-shadow: 2px 2px 10px rgba(255,77,109,0.5);">Ja też Cię kocham 🥰</h1>
+   
+   <div class="video-wrapper">
+       <iframe width="100%" height="315" 
+               src="https://drive.google.com/cp/v/1JtX_rsoNDUMwqkQrGhLmk7aGhJbuj7L7/preview" 
+               frameborder="0" 
+               allow="autoplay" 
+               allowfullscreen>
+       </iframe>
+   </div>
+
+   <h2 style="font-size: 1.8rem; margin-top: 20px;">Could you rebook your New York flights?</h2>
+</div>
+
+<script>
+    const body = document.getElementById('body');
+    const boing = document.getElementById('boingSound');
+    const warning = document.getElementById('warning');
+
+    function createCrab() {
+        const crab = document.createElement('div');
+        crab.className = 'crab'; crab.innerHTML = '🦀';
+        crab.style.left = Math.random() * 90 + 'vw';
+        body.appendChild(crab);
+        crab.onmouseover = () => {
+            crab.style.left = Math.random() * 90 + 'vw';
+            crab.style.bottom = '30px';
+            setTimeout(() => { crab.style.bottom = '15px'; }, 200);
+        };
+    }
+    for(let i=0; i<7; i++) createCrab();
+
+    setInterval(() => {
+        if(body.classList.contains('tropical-bg') || document.getElementById('finalPage').style.display === 'block') {
+            let h = document.createElement('div');
+            h.className = 'decoration heart';
+            h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.bottom = '0';
+            body.appendChild(h);
+            setTimeout(() => h.remove(), 4000);
+        }
+    }, 600);
+
+    let noScale = 1;
+    let hasWarned = false;
+
+    function moveNo() {
+        const btn = document.getElementById('noBtn');
+        boing.currentTime = 0; boing.play();
+        if(!hasWarned) {
+            warning.innerText = "Wait!!! What are you doing???";
+            warning.style.display = 'block';
+            hasWarned = true;
+            setTimeout(() => { warning.style.display = 'none'; }, 2000);
+        }
+        const x = Math.random() * (window.innerWidth - 150);
+        const y = Math.random() * (window.innerHeight - 100);
+        noScale -= 0.15; if (noScale < 0.2) noScale = 0.2;
+        btn.style.position = 'fixed'; btn.style.left = x + 'px'; btn.style.top = y + 'px';
+        btn.style.transform = `scale(${noScale})`;
+    }
+
+    function celebrate() {
+        body.classList.remove('tropical-bg');
+        body.classList.add('space-bg');
+        document.getElementById('mainContainer').style.display = 'none';
+        document.getElementById('congratsMessage').style.display = 'block';
+        document.querySelectorAll('.crab').forEach(c => c.remove());
+        setTimeout(() => { document.getElementById('photoSection').style.opacity = '1'; }, 2000);
+        
+        setTimeout(() => {
+            const moreBtn = document.getElementById('moreBtn');
+            moreBtn.style.display = 'block';
+            setTimeout(() => moreBtn.style.opacity = '1', 100);
+        }, 8000);
+
+        for(let i=0; i<12; i++) {
+            let a = document.createElement('div');
+            a.className = 'alien';
+            a.innerHTML = ['👽', '🛰️', '☄️', '🚀'][Math.floor(Math.random()*4)];
+            a.style.top = Math.random() * 90 + 'vh';
+            a.style.left = "-100px";
+            a.style.animationDelay = (Math.random() * 10) + 's';
+            body.appendChild(a);
+        }
+    }
+
+    function showRiddle() {
+        document.getElementById('congratsMessage').style.display = 'none';
+        document.getElementById('riddlePage').style.display = 'block';
+    }
+
+    function checkPass() {
+        const input = document.getElementById('passInput');
+        const val = input.value.toLowerCase(); // Remove trim() to handle spaces during typing
+        const correct = ["kocham cie", "kocham cię"];
+
+        // If field is not empty, check if what he typed is wrong
+        if (val.length > 0) {
+            // If the typed string isn't the beginning of either correct answer
+            const isTypingCorrect = correct.some(ans => ans.startsWith(val));
+            
+            if (!isTypingCorrect) {
+                warning.innerText = "Seriously? 🙄";
+                warning.style.display = 'block';
+                input.classList.add('input-error');
+                
+                // Keep it visible briefly, then hide
+                setTimeout(() => { 
+                    warning.style.display = 'none'; 
+                    input.classList.remove('input-error');
+                }, 800);
+            }
+        }
+
+        // Final check for completion
+        if(correct.includes(val.trim())) {
+            document.querySelectorAll('.alien').forEach(a => a.remove());
+            document.getElementById('riddlePage').style.display = 'none';
+            document.getElementById('finalPage').style.display = 'block';
+            
+            const c1 = document.createElement('div'); c1.className = 'dancing-crab'; c1.innerHTML = '🦀'; c1.style.left = '20%';
+            const c2 = document.createElement('div'); c2.className = 'dancing-crab'; c2.innerHTML = '🦀'; c2.style.right = '20%';
+            body.appendChild(c1); body.appendChild(c2);
+
+            for(let i=0; i<5; i++) {
+                let ph = document.createElement('div');
+                ph.className = 'decoration pulsating-heart'; ph.innerHTML = '❤️';
+                ph.style.left = Math.random() * 90 + 'vw'; ph.style.top = Math.random() * 80 + 'vh';
+                body.appendChild(ph);
+            }
+            setInterval(spawnConfetti, 300);
+        }
+    }
+
+    function spawnConfetti() {
+        let c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.backgroundColor = ['#ff4d6d', '#ffd700', '#ffffff', '#4facfe'][Math.floor(Math.random()*4)];
+        c.style.top = '-10px';
+        body.appendChild(c);
+        setTimeout(() => c.remove(), 3000);
+    }
+</script>
+</body>
+</html>
